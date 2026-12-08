@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 0.4.1 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 0.5.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -34,7 +34,7 @@ Los ejecutables de instalación y portable se generan en `dist/` si la compilaci
 
 ## Estado y limitaciones
 
-Siete pruebas automatizadas del sistema de escritura y protección de archivos superadas en Node.js 22 en Linux. La ejecución Electron, los permisos de captura, los dispositivos físicos, los atajos globales, el guardado en NTFS y la compilación Windows están pendientes de validación. No se ha podido descargar Electron en el entorno de desarrollo. No hay un EXE validado. NDI/RTSP, pistas independientes, teleprompter, editor de vídeo y croma no están implementados. El motor de captura sigue siendo Chromium/Electron, no FFmpeg nativo.
+Siete pruebas automatizadas del sistema de escritura y protección de archivos superadas en Node.js 22 en Linux. La ejecución Electron, los permisos de captura, los dispositivos físicos, los atajos globales, el guardado en NTFS y la compilación Windows están pendientes de validación. No se ha podido descargar Electron en el entorno de desarrollo. No hay un EXE validado. NDI/RTSP, pistas independientes y editor de vídeo no están implementados. El motor de captura sigue siendo Chromium/Electron, no FFmpeg nativo.
 
 Usa un disco local NTFS con espacio suficiente; el guardado final requiere soporte de enlaces duros. Prueba primero una grabación breve con cada dispositivo. No captures información personal o del alumnado sin autorización.
 
@@ -47,3 +47,11 @@ Diez comprobaciones de la lógica del modelo de escenas ejecutadas en JavaScript
 ### Corrección 0.4.1
 
 La ejecución Windows de 0.3 confirmó las siete pruebas de almacenamiento. Falló el empaquetado debido a la macro no definida `${target}` del nombre de archivo. Se han definido nombres independientes para instalador NSIS y portable. Se añade una prueba de sintaxis del HTML y de referencias a controles. Pendiente confirmar la nueva compilación y probar los dispositivos físicos.
+
+## Croma y teleprompter (v0.5)
+
+Activa el croma para una de las dos cámaras, selecciona el color físico uniforme y ajusta umbral, suavidad y supresión de reflejos. El fondo puede ser transparente (capas inferiores), un color o una imagen local de hasta 10 MB. En la escena personalizada coloca la cámara encima de la pantalla o de una imagen. El procesamiento del croma está limitado a 720p y aproximadamente 15 fps por rendimiento; no usa IA ni elimina fondos arbitrarios. Los parámetros se guardan en los perfiles; la imagen de fondo debe seleccionarse de nuevo tras reiniciar. La cámara no seleccionada no recibe croma.
+
+El teleprompter abre una ventana independiente con guion local, importación TXT, desplazamiento regulable, tamaño de letra, espejo y pantalla completa. Espacio alterna reproducción y pausa cuando el foco no está en un control. El guion se guarda localmente. **Capturar un monitor completo que muestre el teleprompter también lo grabará**; selecciona una ventana específica o mueve el guion a un segundo monitor no capturado. Las ventanas privadas no se excluyen a nivel del sistema operativo.
+
+Diez comprobaciones de lógica del croma y desplazamiento ejecutadas; se añaden sus equivalentes a las pruebas Node.js. Pendientes: evaluación visual, rendimiento con cámara física, interacción del teleprompter y prueba de captura prolongada en Windows.

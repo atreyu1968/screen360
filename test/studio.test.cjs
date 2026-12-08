@@ -1,0 +1,12 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),m=require('../studio-tools.js');
+const px=(v,key=[0,255,0])=>m.keyPixels(Uint8ClampedArray.from(v),key)[3];
+test('verde puro transparente',()=>a.equal(px([0,255,0,255]),0));
+test('azul conservado con clave verde',()=>a.equal(px([30,60,200,255]),255));
+test('clave azul',()=>a.equal(px([0,0,255,255],[0,0,255]),0));
+test('gris neutro conservado',()=>a.equal(px([100,100,100,255]),255));
+test('verde oscuro no se elimina por completo con valores iniciales',()=>a.ok(px([0,115,0,255])>0));
+test('color hexadecimal',()=>a.deepEqual(m.parseHex('#11aa33'),[17,170,51]));
+test('velocidad de desplazamiento',()=>a.equal(m.nextScroll(10,100,40,100),14));
+test('límite inferior del guion',()=>a.equal(m.nextScroll(98,100,40,100),100));
+test('limita saltos por suspensión',()=>a.equal(m.nextScroll(10,1000,40,100),20));
+test('guion sin desplazamiento',()=>a.equal(m.nextScroll(0,100,40,-5),0));
