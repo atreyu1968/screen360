@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 0.3.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 0.4.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -34,6 +34,12 @@ Los ejecutables de instalación y portable se generan en `dist/` si la compilaci
 
 ## Estado y limitaciones
 
-Siete pruebas automatizadas del sistema de escritura y protección de archivos superadas en Node.js 22 en Linux. La ejecución Electron, los permisos de captura, los dispositivos físicos, los atajos globales, el guardado en NTFS y la compilación Windows están pendientes de validación. No se ha podido descargar Electron en el entorno de desarrollo. No hay un EXE validado. NDI/RTSP, pistas independientes, teleprompter, editor y croma no están implementados. El motor de captura sigue siendo Chromium/Electron, no FFmpeg nativo.
+Siete pruebas automatizadas del sistema de escritura y protección de archivos superadas en Node.js 22 en Linux. La ejecución Electron, los permisos de captura, los dispositivos físicos, los atajos globales, el guardado en NTFS y la compilación Windows están pendientes de validación. No se ha podido descargar Electron en el entorno de desarrollo. No hay un EXE validado. NDI/RTSP, pistas independientes, teleprompter, editor de vídeo y croma no están implementados. El motor de captura sigue siendo Chromium/Electron, no FFmpeg nativo.
 
 Usa un disco local NTFS con espacio suficiente; el guardado final requiere soporte de enlaces duros. Prueba primero una grabación breve con cada dispositivo. No captures información personal o del alumnado sin autorización.
+
+## Editor visual de escenas (v0.4)
+
+Crea una escena con nombre en el panel inferior a la previsualización, añade capas de pantalla, cámara, texto o imagen local, y activa «Editar sobre la vista previa». Arrastra la capa y usa su esquina inferior derecha para redimensionarla; también se pueden introducir coordenadas porcentuales. Reordena, oculta, duplica o elimina escenas y capas (la duplicación es de escenas completas). Los contornos de edición no se incluyen en el vídeo. Puedes cambiar de escena durante la grabación, pero editar su composición solo cuando está detenida. Las escenas se conservan en almacenamiento local y se pueden exportar/importar mediante JSON; la importación sustituye las escenas personalizadas tras confirmación. Límite: 24 escenas, 20 capas por escena, imágenes de hasta 850 KB. El almacenamiento tiene cuota: exporta una copia si se agota. Las fuentes deben conectarse manualmente y los canales de audio siguen dependiendo del mezclador. Las escenas personalizadas no tienen atajos globales específicos todavía.
+
+Diez comprobaciones de la lógica del modelo de escenas ejecutadas en JavaScript y diez pruebas equivalentes añadidas a npm test. Pendiente: pruebas de interfaz, grabación real y compilación Windows de v0.4.

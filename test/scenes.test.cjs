@@ -1,0 +1,12 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),m=require('../scene-model.js');
+const base={id:'a',kind:'screen',x:0,y:0,w:1,h:1},cam={id:'b',kind:'camera',x:.7,y:.7,w:.3,h:.3};
+test('limita posiciones',()=>a.equal(m.rect({x:.9,y:.9,w:.5,h:.4}).x,.5));
+test('arrastre limitado',()=>a.equal(m.drag(cam,1,1,false).x,.7));
+test('redimensionado limitado',()=>a.ok(m.drag(cam,1,1,true).w<=.30000001));
+test('selección por orden de capas',()=>a.equal(m.hit([base,cam],.8,.8).id,'b'));
+test('orden de capas',()=>a.equal(m.reorder([base,cam],'b',-1)[0].id,'b'));
+test('fuente desconectada',()=>a.match(m.problem({layers:[base]},()=>false,false),/Conecta/));
+test('cámara oculta',()=>a.match(m.problem({layers:[cam]},()=>true,true),/visible/));
+test('deduplicación',()=>a.equal(m.normalize([{id:'custom-a',layers:[base,base]}])[0].layers.length,1));
+test('solo imágenes locales',()=>a.equal(m.layer({id:'i',kind:'image',src:'https://bad'}).src,''));
+test('escena vacía',()=>a.notEqual(m.problem({layers:[{...base,hidden:true}]},()=>true,false),''));

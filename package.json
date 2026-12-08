@@ -1,1 +1,42 @@
-{"name":"aularec360","version":"0.3.0","description":"Estudio de grabación docente local","main":"main.cjs","private":true,"scripts":{"start":"electron .","test":"node --test test/*.test.cjs","dist":"electron-builder --win nsis portable --x64"},"devDependencies":{"electron":"45.6.1","electron-builder":"26.18.0"},"build":{"appId":"net.redfp360.aularec","productName":"AulaREC 360","directories":{"output":"dist"},"files":["*.cjs","*.html","package.json"],"win":{"target":["nsis","portable"],"signAndEditExecutable":false,"artifactName":"AulaREC360-${version}-${arch}-${target}.${ext}"},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true,"perMachine":false}}}
+{
+  "name": "aularec360",
+  "version": "0.4.0",
+  "description": "Estudio de grabación docente local",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "dist": "electron-builder --win nsis portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "net.redfp360.aularec",
+    "productName": "AulaREC 360",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "*.cjs",
+      "*.html",
+      "package.json",
+      "scene-model.js"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false,
+      "artifactName": "AulaREC360-${version}-${arch}-${target}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    }
+  }
+}
