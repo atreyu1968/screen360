@@ -1,0 +1,10 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),path=require('node:path'),m=require('../editor-project.cjs');
+const file=path.resolve('clase.mp4'),base={version:1,profile:'720',segments:[{file,start:0,end:2,volume:1}],intro:{text:'Clase',seconds:3}};
+test('proyecto válido',()=>a.equal(m.parse(base).segments[0].file,file));
+test('rechaza versión',()=>a.throws(()=>m.parse({...base,version:2})));
+test('rechaza ruta relativa',()=>a.throws(()=>m.parse({...base,segments:[{...base.segments[0],file:'clase.mp4'}]})));
+test('rechaza intervalos',()=>a.throws(()=>m.parse({...base,segments:[{...base.segments[0],end:0}]})));
+test('limita texto',()=>a.equal(m.card({text:'a'.repeat(250)}).text.length,200));
+test('duración de tarjeta',()=>a.throws(()=>m.card({seconds:100})));
+test('rechaza imagen inválida',()=>a.throws(()=>m.png('data:image/png;base64,AAAA')));
+test('tarjeta genera silencio y 30 fps',()=>{const r=m.cardArgs('in.png','out.mp4',3,{w:1280,h:720,crf:23});a.ok(r.includes('anullsrc=r=48000:cl=stereo'));a.ok(r.includes('30'));});

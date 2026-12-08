@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 0.9.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 0.10.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -75,3 +75,7 @@ Pulsa Biblioteca en la ventana principal. Las nuevas grabaciones finalizadas se 
 El botón Instalar motor multimedia del editor descarga FFmpeg Essentials desde gyan.dev, distribuidor enlazado por https://ffmpeg.org/download.html. Se solicita consentimiento, se verifica SHA-256 del ZIP, se extraen solo ffmpeg.exe, ffprobe.exe y los avisos disponibles, se verifica libx264/AAC y se activa mediante un puntero local. No requiere administrador ni modificar PATH. Se conservan en userData y se usan desde el editor y la biblioteca; funciona sin red tras instalar. No se redistribuyen binarios en el EXE: para un paquete totalmente offline se debe resolver el suministro de código fuente correspondiente y avisos de licencia GPL según https://ffmpeg.org/legal.html. La descarga inicial depende del proveedor; el checksum verifica integridad, no una firma independiente. Se conserva la selección manual y fallback a PATH. Siete pruebas añadidas de resolución y validación. Pendiente probar descarga y extracción reales en Windows. Los archivos de vídeo nunca se suben al proveedor.
 
 La compilación v0.8 y sus pruebas Node.js, incluida la prueba audiovisual FFmpeg, finalizaron correctamente en Windows (ejecución 48189232557). En v0.9 se incorpora un trabajo CI independiente que descarga el paquete, verifica la suma publicada, extrae los binarios, reabre el puntero persistente y codifica un MP4 sintético. El resultado de esta nueva comprobación aún está pendiente. La compilación de los EXE no depende de esta descarga externa; el primer uso sí. La selección manual de un motor alternativo se mantiene durante la sesión, mientras que el motor gestionado persiste entre reinicios.
+
+## Proyectos, miniaturas y tarjetas (v0.10)
+
+Guarda el montaje en JSON y recupéralo sin volver a crear los fragmentos. Se guardan rutas absolutas, tiempos, volumen, perfil y textos de cabecera/créditos. No incluye vídeos y no sobrescribe proyectos existentes: utiliza un nombre nuevo. Si un original se mueve, la apertura falla sin sustituir el montaje anterior; la relocalización de proyectos queda pendiente. Solo abre proyectos de confianza. Las tarjetas opcionales de 1–30 segundos se generan en PNG y se codifican con audio silencioso antes y después del montaje. Estilo fijo azul marino, sin logotipo ni transiciones todavía. La biblioteca solicita miniaturas reales al motor FFmpeg cuando se hacen visibles, con cola secuencial y caché de sesión limitada. Si no está disponible el motor, muestra un icono. Ocho nuevas pruebas unitarias añadidas; pendiente ejecución CI, prueba de tarjetas y validación gráfica.
