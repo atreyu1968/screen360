@@ -1,0 +1,13 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),m=require('../ink-model.js');
+const l={kind:'pen',points:[{x:0,y:0},{x:1,y:1}],width:.01},r={kind:'rect',points:[{x:.2,y:.2},{x:.8,y:.8}],width:.01};
+test('limita x',()=>a.equal(m.point(-1,2).x,0));
+test('limita y',()=>a.equal(m.point(-1,2).y,1));
+test('distancia al segmento',()=>a.ok(m.distance({x:.5,y:.5},l.points[0],l.points[1])<1e-10));
+test('detecta trazo',()=>a.ok(m.hit(l,{x:.5,y:.5},1.7)));
+test('no detecta fuera',()=>a.ok(!m.hit(l,{x:.5,y:.1},1.7)));
+test('borra trazo',()=>a.equal(m.erase([l],{x:.5,y:.5},1.7).length,0));
+test('conserva trazo alejado',()=>a.equal(m.erase([l],{x:.5,y:.1},1.7).length,1));
+test('detecta borde',()=>a.ok(m.hit(r,{x:.5,y:.2},1.7)));
+test('no borra interior',()=>a.ok(!m.hit(r,{x:.5,y:.5},1.7)));
+test('limita historial',()=>a.equal(m.push(Array(50).fill([]),[]).length,40));
+test('geometría flecha',()=>a.ok(m.arrow({x:0,y:0},{x:1,y:0},1920,1080).every(Number.isFinite)));

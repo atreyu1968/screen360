@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 0.5.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 0.6.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -55,3 +55,7 @@ Activa el croma para una de las dos cámaras, selecciona el color físico unifor
 El teleprompter abre una ventana independiente con guion local, importación TXT, desplazamiento regulable, tamaño de letra, espejo y pantalla completa. Espacio alterna reproducción y pausa cuando el foco no está en un control. El guion se guarda localmente. **Capturar un monitor completo que muestre el teleprompter también lo grabará**; selecciona una ventana específica o mueve el guion a un segundo monitor no capturado. Las ventanas privadas no se excluyen a nivel del sistema operativo.
 
 Diez comprobaciones de lógica del croma y desplazamiento ejecutadas; se añaden sus equivalentes a las pruebas Node.js. Pendientes: evaluación visual, rendimiento con cámara física, interacción del teleprompter y prueba de captura prolongada en Windows.
+
+## Pizarra, anotaciones y controles flotantes (v0.6)
+
+Activa Anotar en la vista previa y elige lápiz, resaltador, línea, flecha, rectángulo, óvalo, borrador de trazos o láser temporal. Ajusta color y grosor. Las anotaciones se integran en la composición grabada y proyectada, no en la aplicación original. Cada escena conserva sus trazos durante la sesión; no se guardan tras cerrar. Deshacer y rehacer hasta 40 estados, máximo 500 trazos por escena y 2000 puntos por trazo. Dos escenas adicionales de pizarra blanca y negra no requieren cámara ni captura de pantalla. Desactiva Anotar para modificar las capas. La ventana flotante permite iniciar, pausar, finalizar, cambiar escena y silenciar el micrófono principal u ocultar cámaras. No es siempre visible encima de otras ventanas; sitúala fuera del monitor capturado. Once comprobaciones de geometría y borrado verificadas en JavaScript; añadidas pruebas equivalentes Node.js. Pendiente probar la interfaz y la captura física.
