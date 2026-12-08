@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 0.4.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 0.4.1 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -43,3 +43,7 @@ Usa un disco local NTFS con espacio suficiente; el guardado final requiere sopor
 Crea una escena con nombre en el panel inferior a la previsualización, añade capas de pantalla, cámara, texto o imagen local, y activa «Editar sobre la vista previa». Arrastra la capa y usa su esquina inferior derecha para redimensionarla; también se pueden introducir coordenadas porcentuales. Reordena, oculta, duplica o elimina escenas y capas (la duplicación es de escenas completas). Los contornos de edición no se incluyen en el vídeo. Puedes cambiar de escena durante la grabación, pero editar su composición solo cuando está detenida. Las escenas se conservan en almacenamiento local y se pueden exportar/importar mediante JSON; la importación sustituye las escenas personalizadas tras confirmación. Límite: 24 escenas, 20 capas por escena, imágenes de hasta 850 KB. El almacenamiento tiene cuota: exporta una copia si se agota. Las fuentes deben conectarse manualmente y los canales de audio siguen dependiendo del mezclador. Las escenas personalizadas no tienen atajos globales específicos todavía.
 
 Diez comprobaciones de la lógica del modelo de escenas ejecutadas en JavaScript y diez pruebas equivalentes añadidas a npm test. Pendiente: pruebas de interfaz, grabación real y compilación Windows de v0.4.
+
+### Corrección 0.4.1
+
+La ejecución Windows de 0.3 confirmó las siete pruebas de almacenamiento. Falló el empaquetado debido a la macro no definida `${target}` del nombre de archivo. Se han definido nombres independientes para instalador NSIS y portable. Se añade una prueba de sintaxis del HTML y de referencias a controles. Pendiente confirmar la nueva compilación y probar los dispositivos físicos.

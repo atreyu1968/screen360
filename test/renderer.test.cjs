@@ -1,0 +1,3 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');const dir=path.join(__dirname,'..'),html=fs.readFileSync(path.join(dir,'AulaREC360.html'),'utf8');
+test('scripts del HTML tienen sintaxis válida',()=>{for(const [,attrs,body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){const src=attrs.match(/src="([^"]+)"/);new vm.Script(src?fs.readFileSync(path.join(dir,src[1]),'utf8'):body);}});
+test('controles con ID literal existen y no se duplican',()=>{const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);for(const [,id] of html.matchAll(/\$\('([a-zA-Z0-9]+)'\)/g))assert.ok(ids.includes(id),'Falta control '+id);});

@@ -1,6 +1,6 @@
 {
   "name": "aularec360",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Estudio de grabación docente local",
   "main": "main.cjs",
   "private": true,
@@ -15,7 +15,7 @@
   },
   "build": {
     "appId": "net.redfp360.aularec",
-    "productName": "AulaREC 360",
+    "productName": "Screen360",
     "directories": {
       "output": "dist"
     },
@@ -30,13 +30,17 @@
         "nsis",
         "portable"
       ],
-      "signAndEditExecutable": false,
-      "artifactName": "AulaREC360-${version}-${arch}-${target}.${ext}"
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "perMachine": false
+      "perMachine": false,
+      "artifactName": "Screen360-${version}-${arch}-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Screen360-${version}-${arch}-Portable.${ext}"
     }
-  }
+  },
+  "author": "Screen360"
 }
