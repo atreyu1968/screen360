@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 0.6.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 0.7.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -34,7 +34,7 @@ Los ejecutables de instalación y portable se generan en `dist/` si la compilaci
 
 ## Estado y limitaciones
 
-Siete pruebas automatizadas del sistema de escritura y protección de archivos superadas en Node.js 22 en Linux. La ejecución Electron, los permisos de captura, los dispositivos físicos, los atajos globales, el guardado en NTFS y la compilación Windows están pendientes de validación. No se ha podido descargar Electron en el entorno de desarrollo. No hay un EXE validado. NDI/RTSP, pistas independientes y editor de vídeo no están implementados. El motor de captura sigue siendo Chromium/Electron, no FFmpeg nativo.
+Siete pruebas automatizadas del sistema de escritura y protección de archivos superadas en Node.js 22 en Linux. La ejecución Electron, los permisos de captura, los dispositivos físicos, los atajos globales, el guardado en NTFS y la compilación Windows están pendientes de validación. No se ha podido descargar Electron en el entorno de desarrollo. Se verificó la compilación Windows de v0.4.1 y v0.5.0; la ejecución con dispositivos físicos no está validada. NDI/RTSP y pistas independientes no están implementados. El motor de captura sigue siendo Chromium/Electron, no FFmpeg nativo.
 
 Usa un disco local NTFS con espacio suficiente; el guardado final requiere soporte de enlaces duros. Prueba primero una grabación breve con cada dispositivo. No captures información personal o del alumnado sin autorización.
 
@@ -59,3 +59,7 @@ Diez comprobaciones de lógica del croma y desplazamiento ejecutadas; se añaden
 ## Pizarra, anotaciones y controles flotantes (v0.6)
 
 Activa Anotar en la vista previa y elige lápiz, resaltador, línea, flecha, rectángulo, óvalo, borrador de trazos o láser temporal. Ajusta color y grosor. Las anotaciones se integran en la composición grabada y proyectada, no en la aplicación original. Cada escena conserva sus trazos durante la sesión; no se guardan tras cerrar. Deshacer y rehacer hasta 40 estados, máximo 500 trazos por escena y 2000 puntos por trazo. Dos escenas adicionales de pizarra blanca y negra no requieren cámara ni captura de pantalla. Desactiva Anotar para modificar las capas. La ventana flotante permite iniciar, pausar, finalizar, cambiar escena y silenciar el micrófono principal u ocultar cámaras. No es siempre visible encima de otras ventanas; sitúala fuera del monitor capturado. Once comprobaciones de geometría y borrado verificadas en JavaScript; añadidas pruebas equivalentes Node.js. Pendiente probar la interfaz y la captura física.
+
+## Editor de vídeo (v0.7)
+
+Pulsa Editar vídeo después de finalizar la grabación. El editor funciona en Electron, requiere FFmpeg y FFprobe para Windows con codificación libx264/AAC; detecta ambos desde PATH o permite seleccionar ffmpeg.exe (ffprobe.exe debe estar en la misma carpeta). Descarga manual desde https://ffmpeg.org/download.html. El motor no se incluye en el instalador todavía. Importa hasta 100 archivos por sesión o abre la última grabación. Selecciona un vídeo, introduce inicio y final o marca la posición del reproductor; añade fragmentos, cambia su orden, divide en el punto actual o elimina fragmentos para descartar errores. Regula volumen entre 0 y 200 %. Exporta en MP4 H.264/AAC a 720p o 1080p, 30 fps; los vídeos sin audio reciben una pista silenciosa. El montaje se conserva solo mientras el editor permanece abierto. El reproductor puede no admitir algunos códecs que FFmpeg sí procesa. La vista previa muestra el original, no la línea de montaje. El progreso se calcula por fragmentos, no por fotogramas. No se sobrescriben archivos existentes y los originales permanecen intactos. Usa disco local NTFS con espacio para fragmentos temporales y vídeo final. El montaje no realiza transiciones, títulos, subtítulos ni edición multipista todavía. No se permite exportar durante una grabación. Doce comprobaciones de lógica ejecutadas y se añaden catorce pruebas Node.js (incluidas sintaxis y referencias). Pendiente prueba audiovisual real de FFmpeg y validación de la interfaz Windows.

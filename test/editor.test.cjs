@@ -1,0 +1,15 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),m=require('../editor-model.js'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');const x={start:1,end:3,volume:1};
+test('intervalo correcto',()=>a.equal(m.validate(x,4).end,3));
+test('inicio negativo',()=>a.throws(()=>m.validate({...x,start:-1},4)));
+test('final fuera de archivo',()=>a.throws(()=>m.validate({...x,end:5},4)));
+test('volumen fuera de rango',()=>a.throws(()=>m.validate({...x,volume:3},4)));
+test('duración mínima',()=>a.throws(()=>m.validate({...x,end:1.05},4)));
+test('divide fragmentos',()=>a.equal(m.split(x,2)[1].start,2));
+test('división fuera de rango',()=>a.throws(()=>m.split(x,1)));
+test('reordena',()=>a.equal(m.reorder([1,2],0,1)[0],2));
+test('perfil HD',()=>a.equal(m.profile('720').w,1280));
+test('perfil inválido',()=>a.throws(()=>m.profile('unknown')));
+test('mapea audio original',()=>a.ok(m.args('a','b',x,true,m.profile('720')).includes('0:a:0')));
+test('genera silencio',()=>a.ok(m.args('a','b',x,false,m.profile('720')).includes('anullsrc=r=48000:cl=stereo')));
+test('sintaxis de módulos del editor',()=>{for(const f of ['editor-model.js','editor-renderer.js','editor-main.cjs','editor-preload.cjs','main.cjs','preload.cjs'])new vm.Script(fs.readFileSync(path.join(__dirname,'..',f),'utf8'));});
+test('controles del editor existen',()=>{const dir=path.join(__dirname,'..'),h=fs.readFileSync(path.join(dir,'editor.html'),'utf8'),s=fs.readFileSync(path.join(dir,'editor-renderer.js'),'utf8');const ids=[...h.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);a.equal(ids.length,new Set(ids).size);for(const [,id] of s.matchAll(/\$\('([a-zA-Z0-9]+)'\)/g))a.ok(ids.includes(id),id);});
