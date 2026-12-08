@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 0.10.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 0.11.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -79,3 +79,7 @@ La compilación v0.8 y sus pruebas Node.js, incluida la prueba audiovisual FFmpe
 ## Proyectos, miniaturas y tarjetas (v0.10)
 
 Guarda el montaje en JSON y recupéralo sin volver a crear los fragmentos. Se guardan rutas absolutas, tiempos, volumen, perfil y textos de cabecera/créditos. No incluye vídeos y no sobrescribe proyectos existentes: utiliza un nombre nuevo. Si un original se mueve, la apertura falla sin sustituir el montaje anterior; la relocalización de proyectos queda pendiente. Solo abre proyectos de confianza. Las tarjetas opcionales de 1–30 segundos se generan en PNG y se codifican con audio silencioso antes y después del montaje. Estilo fijo azul marino, sin logotipo ni transiciones todavía. La biblioteca solicita miniaturas reales al motor FFmpeg cuando se hacen visibles, con cola secuencial y caché de sesión limitada. Si no está disponible el motor, muestra un icono. Ocho nuevas pruebas unitarias añadidas; pendiente ejecución CI, prueba de tarjetas y validación gráfica.
+
+## Fundidos, audio y capítulos (v0.11)
+
+Selecciona corte directo o fundido a negro entre fragmentos, duración de cada fundido 0,1–3 s y fundido independiente de inicio/final. No se solapan clips: la duración total se mantiene. Si el clip es corto se limita el fundido a la mitad. Normalización opcional por fragmento con loudnorm de una pasada, objetivo -16 LUFS y -1,5 dBTP; no se normaliza audio silenciado ni pistas sintéticas. No garantiza una medición final idéntica al objetivo. Los capítulos opcionales de MP4 se generan a partir de las duraciones reales de fragmentos codificados y nombres editables, incluidas introducción y créditos. La compatibilidad de navegación depende del reproductor. El proyecto conserva estas opciones y abre proyectos antiguos con valores predeterminados. Ocho comprobaciones de lógica ejecutadas, nueve pruebas unitarias añadidas y prueba audiovisual de FFmpeg añadida a CI. Pendiente confirmar ejecución Windows y revisar interfaz. Las transiciones solapadas, plantillas y logotipos continúan pendientes.

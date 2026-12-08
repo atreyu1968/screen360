@@ -1,0 +1,11 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),m=require('../editor-effects.js');
+const o=m.options({transition:'black',seconds:1,fadeStart:true,normalize:true});
+test('opciones anteriores compatibles',()=>a.equal(m.options().transition,'cut'));
+test('limita fundido al medio clip',()=>a.equal(m.fades(.4,0,2,o).in,.2));
+test('transición interior',()=>a.equal(m.fades(4,1,3,o).out,1));
+test('sin salida global no oscurece final',()=>a.equal(m.fades(4,2,3,o).out,0));
+test('normalización antes de fundido',()=>a.match(m.filters(4,{in:1,out:1},true,true).audio[0],/^loudnorm/));
+test('silencio no normalizado',()=>a.equal(m.filters(4,{in:0,out:0},true,false).audio.length,0));
+test('escapa metadatos',()=>a.equal(m.escape('a=b#c\nz'),'a\\=b\\#c z'));
+test('capítulos consecutivos',()=>a.match(m.chapterFile([{title:'a',duration:2},{title:'b',duration:1}]),/START=2000\nEND=3000/));
+test('rechaza duración no válida',()=>a.throws(()=>m.options({seconds:100})));
