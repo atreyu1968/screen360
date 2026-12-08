@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 0.8.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 0.9.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -69,3 +69,7 @@ Prueba multimedia local Linux: se ejecutaron los comandos de recorte, normalizac
 ## Biblioteca docente (v0.8)
 
 Pulsa Biblioteca en la ventana principal. Las nuevas grabaciones finalizadas se intentan registrar automáticamente; también puedes importar vídeos existentes. Clasifica por título, curso académico, ciclo, módulo, unidad, sesión y notas. Busca y filtra, reproduce en el visor o en el reproductor externo, abre la carpeta, envía al editor y relocaliza archivos movidos. El catálogo JSON reside en userData, con escrituras serializadas y sustitución del fichero mediante temporal. No copia ni elimina vídeos, evita rutas duplicadas y permite exportar una copia JSON de metadatos (sin los vídeos; restauración mediante interfaz aún pendiente). Duración disponible si FFprobe está en PATH; la reproducción depende de los códecs de Chromium. Las miniaturas reales aún no están implementadas; se muestran iconos de vídeo. El editor usa su configuración propia de FFmpeg. Se añaden diez pruebas Node.js de catálogo. Pendiente comprobar la interfaz, el registro automático y los ejecutables de esta versión.
+
+## Motor multimedia gestionado (v0.9)
+
+El botón Instalar motor multimedia del editor descarga FFmpeg Essentials desde gyan.dev, distribuidor enlazado por https://ffmpeg.org/download.html. Se solicita consentimiento, se verifica SHA-256 del ZIP, se extraen solo ffmpeg.exe, ffprobe.exe y los avisos disponibles, se verifica libx264/AAC y se activa mediante un puntero local. No requiere administrador ni modificar PATH. Se conservan en userData y se usan desde el editor y la biblioteca; funciona sin red tras instalar. No se redistribuyen binarios en el EXE: para un paquete totalmente offline se debe resolver el suministro de código fuente correspondiente y avisos de licencia GPL según https://ffmpeg.org/legal.html. La descarga inicial depende del proveedor; el checksum verifica integridad, no una firma independiente. Se conserva la selección manual y fallback a PATH. Siete pruebas añadidas de resolución y validación. Pendiente probar descarga y extracción reales en Windows. Los archivos de vídeo nunca se suben al proveedor.

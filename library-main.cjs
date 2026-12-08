@@ -1,11 +1,11 @@
 'use strict';
 const fs=require('node:fs/promises'),path=require('node:path'),{pathToFileURL}=require('node:url'),{LibraryStore,extensions}=require('./library-store.cjs'),{inspect,execute}=require('./editor-main.cjs');
-function installLibrary({app,BrowserWindow,ipcMain,dialog,shell,owner,editor}){
+function installLibrary({app,BrowserWindow,ipcMain,dialog,shell,owner,editor,engine}){
  const store=new LibraryStore(path.join(app.getPath('userData'),'library-v1.json'));let win=null,busy=false;const root=pathToFileURL(path.join(__dirname,'library.html')).href;
  const trusted=e=>{if(!win||win.isDestroyed()||e.sender!==win.webContents||e.senderFrame?.url!==root)throw Error('Origen no autorizado');};
  const handle=(k,fn)=>ipcMain.handle('library:'+k,async(e,...args)=>{trusted(e);return fn(...args);});
  const safe=e=>({...e,url:pathToFileURL(e.file).href});const filters=[{name:'Vídeos',extensions:[...extensions].map(e=>e.slice(1))}];
- async function probe(file){try{return await inspect('ffprobe',file);}catch{return {};}}
+ async function probe(file){try{return await inspect(engine.resolve().ffprobe,file);}catch{return {};}}
  async function add(file,metadata={}){const e=await store.add(file,metadata,await probe(file));if(win&&!win.isDestroyed())win.webContents.send('library:changed');return e;}
  handle('list',async()=> (await store.list()).map(safe));
  handle('import',async()=>{if(busy)throw Error('Operación en curso');busy=true;try{const r=await dialog.showOpenDialog(win,{properties:['openFile','multiSelections'],filters});const errors=[];let count=0;if(!r.canceled)for(const file of r.filePaths.slice(0,100)){try{await add(file);count++;}catch(e){errors.push(path.basename(file)+': '+e.message);}}return {count,errors};}finally{busy=false;}});
