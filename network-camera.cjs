@@ -1,7 +1,7 @@
 'use strict';
 const {spawn}=require('node:child_process');
 const WIDTH=640,HEIGHT=360,FPS=10,BYTES=WIDTH*HEIGHT*4;
-function validate(input){const s=String(input??'').trim();if(s.length>2048||/[\x00-\x20\x7f]/.test(s))throw Error('URL RTSP no válida.');let u;try{u=new URL(s);}catch{throw Error('URL RTSP no válida.');}if(u.protocol!=='rtsp:'||!u.hostname||u.hash)throw Error('Usa una dirección rtsp:// válida.');return u.href;}
+function validate(input){const raw=String(input??'');const s=raw.trim();if(s.length>2048||/[\x00-\x1f\x7f]/.test(raw)||/[\x00-\x20\x7f]/.test(s))throw Error('URL RTSP no válida.');let u;try{u=new URL(s);}catch{throw Error('URL RTSP no válida.');}if(u.protocol!=='rtsp:'||!u.hostname||u.hash)throw Error('Usa una dirección rtsp:// válida.');return u.href;}
 function outputArgs(){return ['-map','0:v:0','-an','-sn','-dn','-vf','fps='+FPS+',scale='+WIDTH+':'+HEIGHT+':force_original_aspect_ratio=decrease:force_divisible_by=2,pad='+WIDTH+':'+HEIGHT+':(ow-iw)/2:(oh-ih)/2,setsar=1','-pix_fmt','rgba','-c:v','rawvideo','-threads','1','-f','rawvideo','pipe:1'];}
 function args(url){return ['-hide_banner','-nostdin','-loglevel','error','-rtsp_transport','tcp','-timeout','5000000','-protocol_whitelist','rtsp,tcp,udp,rtp','-i',validate(url),...outputArgs()];}
 class FrameCollector{
