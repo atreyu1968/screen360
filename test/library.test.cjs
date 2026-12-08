@@ -1,0 +1,12 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),{LibraryStore,metadata,filter}=require('../library-store.cjs');
+async function setup(t){const dir=await fs.mkdtemp(path.join(os.tmpdir(),'screen360-library-'));t.after(()=>fs.rm(dir,{recursive:true,force:true}));const file=path.join(dir,'clase.mp4');await fs.writeFile(file,'video');return {dir,file,store:new LibraryStore(path.join(dir,'catalog.json'))};}
+test('metadatos limitados',()=>a.equal(metadata({title:'  Clase ',notes:'x'.repeat(3000)}).notes.length,2000));
+test('búsqueda sin tildes',()=>a.equal(filter([{title:'Técnica contable'}],'tecnica').length,1));
+test('clasificación exacta',()=>a.equal(filter([{year:'2026',title:'Clase'},{year:'2027'}],'',{year:'2026'}).length,1));
+test('alta, persistencia y deduplicación',async t=>{const {store,file,dir}=await setup(t);const e=await store.add(file,{module:'Contabilidad'},{duration:10});a.equal((await store.add(file)).id,e.id);const s=new LibraryStore(path.join(dir,'catalog.json'));a.equal((await s.list())[0].duration,10);a.equal((await s.list()).length,1);});
+test('editar clasificación',async t=>{const {store,file}=await setup(t);const e=await store.add(file);await store.update(e.id,{title:'Clase 1',unit:'UT1'});a.equal((await store.get(e.id)).unit,'UT1');});
+test('quitar no borra original',async t=>{const {store,file}=await setup(t);const e=await store.add(file);await store.remove(e.id);a.equal(await fs.readFile(file,'utf8'),'video');a.equal((await store.list()).length,0);});
+test('archivo movido y relocalización',async t=>{const {store,file,dir}=await setup(t);const e=await store.add(file);const moved=path.join(dir,'otra.mp4');await fs.rename(file,moved);a.equal((await store.list())[0].missing,true);await store.relink(e.id,moved);a.equal((await store.list())[0].missing,false);});
+test('altas concurrentes sin pérdida',async t=>{const {store,file,dir}=await setup(t);const b=path.join(dir,'b.webm');await fs.writeFile(b,'b');await Promise.all([store.add(file),store.add(b)]);a.equal((await store.list()).length,2);});
+test('no sobreescribe catálogo dañado',async t=>{const {store,file,dir}=await setup(t);const cat=path.join(dir,'catalog.json');await fs.writeFile(cat,'mal');await a.rejects(store.add(file));a.equal(await fs.readFile(cat,'utf8'),'mal');});
+test('rechaza extensión ajena',async t=>{const {store,dir}=await setup(t);const f=path.join(dir,'x.exe');await fs.writeFile(f,'x');await a.rejects(store.add(f));});

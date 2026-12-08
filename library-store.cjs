@@ -1,0 +1,20 @@
+'use strict';
+const fs=require('node:fs/promises'),path=require('node:path'),{randomUUID}=require('node:crypto');
+const fields=['title','year','cycle','module','unit','lesson','notes'];
+const extensions=new Set(['.mp4','.webm','.mkv','.mov','.avi','.m4v']);
+function metadata(input={}){return Object.fromEntries(fields.map(k=>[k,String(input[k]??'').trim().slice(0,k==='notes'?2000:160)]));}
+function normalizeSearch(s){return String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();}
+function filter(entries,query='',filters={}){const terms=normalizeSearch(query).split(/\s+/).filter(Boolean);return entries.filter(e=>terms.every(t=>normalizeSearch([e.name,...fields.map(k=>e[k])].join(' ')).includes(t))&&['year','cycle','module','unit'].every(k=>!filters[k]||e[k]===filters[k]));}
+function pathKey(s){const p=path.resolve(s);return process.platform==='win32'?p.toLowerCase():p;}
+class LibraryStore {
+ constructor(file){this.file=file;this.entries=[];this.queue=Promise.resolve();this.ready=false;}
+ async load(){if(this.ready)return;try{const d=JSON.parse(await fs.readFile(this.file,'utf8'));if(d.version!==1||!Array.isArray(d.entries)||d.entries.some(e=>!e||typeof e.id!=='string'||typeof e.file!=='string'||!path.isAbsolute(e.file)))throw Error('Catálogo inválido');this.entries=d.entries;}catch(e){if(e.code!=='ENOENT')throw Error('No se puede leer el catálogo. Conserva una copia de '+this.file+': '+e.message);}this.ready=true;}
+ transact(fn){const run=this.queue.then(async()=>{await this.load();const next=this.entries.map(e=>({...e}));const result=await fn(next);await fs.mkdir(path.dirname(this.file),{recursive:true});const tmp=this.file+'.'+randomUUID()+'.tmp';try{await fs.writeFile(tmp,JSON.stringify({version:1,entries:next},null,2),{flag:'wx',mode:0o600});await fs.rename(tmp,this.file);}finally{await fs.rm(tmp,{force:true}).catch(()=>{});}this.entries=next;return result;});this.queue=run.catch(()=>{});return run;}
+ async add(file,input={},info={}){if(!extensions.has(path.extname(file).toLowerCase()))throw Error('Formato no admitido');const real=await fs.realpath(file),stat=await fs.stat(real);if(!stat.isFile())throw Error('No es un vídeo');return this.transact(next=>{const old=next.find(e=>pathKey(e.file)===pathKey(real));if(old)return old; if(next.length>=10000)throw Error('Límite de 10000 registros');const md=metadata(input),e={id:randomUUID(),file:real,name:path.basename(real),...md,title:md.title||path.basename(real,path.extname(real)),created:new Date().toISOString(),size:stat.size,duration:Number.isFinite(info.duration)&&info.duration>0?info.duration:null};next.unshift(e);return e;});}
+ async list(){await this.queue;await this.load();return Promise.all(this.entries.map(async e=>{try{const s=await fs.stat(e.file);return {...e,size:s.size,missing:!s.isFile()};}catch{return {...e,missing:true};}}));}
+ async get(id){await this.queue;await this.load();const e=this.entries.find(e=>e.id===id);if(!e)throw Error('Registro no encontrado');return {...e};}
+ async update(id,input){return this.transact(next=>{const e=next.find(e=>e.id===id);if(!e)throw Error('Registro no encontrado');Object.assign(e,metadata(input));if(!e.title)e.title=e.name;return e;});}
+ async remove(id){return this.transact(next=>{const i=next.findIndex(e=>e.id===id);if(i<0)throw Error('Registro no encontrado');next.splice(i,1);return true;});}
+ async relink(id,file,info={}){if(!extensions.has(path.extname(file).toLowerCase()))throw Error('Formato no admitido');const real=await fs.realpath(file),s=await fs.stat(real);if(!s.isFile())throw Error('No es un archivo');return this.transact(next=>{const e=next.find(e=>e.id===id);if(!e)throw Error('Registro no encontrado');if(next.some(n=>n.id!==id&&pathKey(n.file)===pathKey(real)))throw Error('El vídeo ya está catalogado');Object.assign(e,{file:real,name:path.basename(real),size:s.size,duration:Number.isFinite(info.duration)?info.duration:null});return e;});}
+}
+module.exports={LibraryStore,metadata,filter,extensions,pathKey};
