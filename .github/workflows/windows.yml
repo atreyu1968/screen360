@@ -25,7 +25,7 @@ jobs:
           }
           ffmpeg -version
           ffprobe -version
-          node --test test/ffmpeg.integration.cjs test/effects.integration.cjs
+          node --test test/ffmpeg.integration.cjs test/effects.integration.cjs test/network-camera.integration.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - run: npm run dist -- --publish never
       - uses: actions/upload-artifact@v4

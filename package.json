@@ -1,6 +1,6 @@
 {
   "name": "aularec360",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Estudio de grabación docente local",
   "main": "main.cjs",
   "private": true,

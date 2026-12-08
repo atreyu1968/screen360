@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 0.11.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 0.12.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -83,3 +83,7 @@ Guarda el montaje en JSON y recupéralo sin volver a crear los fragmentos. Se gu
 ## Fundidos, audio y capítulos (v0.11)
 
 Selecciona corte directo o fundido a negro entre fragmentos, duración de cada fundido 0,1–3 s y fundido independiente de inicio/final. No se solapan clips: la duración total se mantiene. Si el clip es corto se limita el fundido a la mitad. Normalización opcional por fragmento con loudnorm de una pasada, objetivo -16 LUFS y -1,5 dBTP; no se normaliza audio silenciado ni pistas sintéticas. No garantiza una medición final idéntica al objetivo. Los capítulos opcionales de MP4 se generan a partir de las duraciones reales de fragmentos codificados y nombres editables, incluidas introducción y créditos. La compatibilidad de navegación depende del reproductor. El proyecto conserva estas opciones y abre proyectos antiguos con valores predeterminados. Ocho comprobaciones de lógica ejecutadas, nueve pruebas unitarias añadidas y prueba audiovisual de FFmpeg añadida a CI. Pendiente confirmar ejecución Windows y revisar interfaz. Las transiciones solapadas, plantillas y logotipos continúan pendientes.
+
+## Cámara IP RTSP (v0.12)
+
+Instala el motor multimedia desde el editor. En el grabador, introduce una URL RTSP autorizada de la red local y pulsa Conectar. Espera el estado Conectada y selecciona Cámara IP o añádela como capa de escena personalizada. La señal se decodifica por FFmpeg, transporte TCP, a 640 × 360 y 10 fps, solo vídeo. La composición puede grabarse a la resolución general seleccionada, sin aumentar la resolución real de la cámara. No se guarda la URL ni se muestran errores de FFmpeg que puedan contener credenciales. La URL sí puede aparecer en los argumentos del proceso FFmpeg visibles para otros procesos locales autorizados. No admite descubrimiento ONVIF, audio RTSP, NDI, RTSPS ni PTZ. Si se interrumpe la señal, se muestra un aviso y la grabación continúa; reconecta manualmente. El proceso termina al cerrar la aplicación. Siete pruebas unitarias y una prueba de decodificación sintética añadidas a CI; no sustituyen una prueba de una cámara RTSP real. Referencia técnica: https://ffmpeg.org/ffmpeg-protocols.html#rtsp.
