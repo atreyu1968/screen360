@@ -1,5 +1,39 @@
 # Screen360 · AulaREC 360
 
-Aplicación de grabación docente local para Windows. Proyecto en desarrollo, versión de escritorio 0.3.0 (Electron).
+Estudio de grabación docente local para Windows 10 y 11. Versión 0.3.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
-El código de la versión 0.3 se incorporará en el siguiente commit. No hay todavía un instalador Windows validado.
+## Inicio rápido
+
+1. Instala Node.js LTS desde https://nodejs.org/es/ (solo para ejecutar o compilar el proyecto desde el código fuente).
+2. Descarga y descomprime el código del repositorio.
+3. Ejecuta `Preparar-y-ejecutar.bat`. La primera ejecución necesita conexión a Internet para instalar las dependencias.
+4. Activa las fuentes de pantalla, cámara y micrófono que necesites. Selecciona la escena y comprueba los medidores.
+5. Pulsa Grabar, elige un nombre de archivo que no exista, y finaliza antes de cerrar la aplicación.
+
+## Prestaciones
+
+- Dos fuentes de pantalla o ventana, dos cámaras y dos micrófonos seleccionables.
+- Nueve escenas, proyección independiente, cámara flotante y lateral, título y pausa.
+- Cuatro canales de mezcla (dos micrófonos y dos audios compartidos); ajuste de volumen y silencio.
+- Perfiles de configuración con nombre y atajos de escenas Ctrl+Alt+1 a Ctrl+Alt+9, pausa Ctrl+Alt+P y finalizar Ctrl+Alt+S.
+- Selector de pantallas y ventanas con miniaturas en Electron; no captura pestañas individuales como el selector del navegador.
+- Guardado progresivo en disco, sin sobrescribir archivos existentes. Si se interrumpe, se conserva el archivo `.part` si contiene datos; puede requerir reparación y no se garantiza que sea reproducible.
+- WebM y MP4 según los códecs disponibles. El audio compartido de Electron en Windows es el audio general del sistema, no audio por aplicación; evita activar dos capturas de audio de sistema para no duplicar la señal.
+
+## Compilar para Windows
+
+Ejecuta `Compilar-Windows.bat`, o en una terminal:
+
+```powershell
+npm install
+npm test
+npm run dist
+```
+
+Los ejecutables de instalación y portable se generan en `dist/` si la compilación termina correctamente. No están firmados digitalmente. El flujo de GitHub Actions intenta compilar y publica los ejecutables como artefactos de la ejecución, no como una versión publicada.
+
+## Estado y limitaciones
+
+Siete pruebas automatizadas del sistema de escritura y protección de archivos superadas en Node.js 22 en Linux. La ejecución Electron, los permisos de captura, los dispositivos físicos, los atajos globales, el guardado en NTFS y la compilación Windows están pendientes de validación. No se ha podido descargar Electron en el entorno de desarrollo. No hay un EXE validado. NDI/RTSP, pistas independientes, teleprompter, editor y croma no están implementados. El motor de captura sigue siendo Chromium/Electron, no FFmpeg nativo.
+
+Usa un disco local NTFS con espacio suficiente; el guardado final requiere soporte de enlaces duros. Prueba primero una grabación breve con cada dispositivo. No captures información personal o del alumnado sin autorización.
