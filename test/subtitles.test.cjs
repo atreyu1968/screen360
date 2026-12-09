@@ -1,0 +1,13 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),m=require('../subtitle-model.js'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');const x=[{start:1.234,end:3.5,text:'Hola'}];
+test('tiempo de más de una hora',()=>a.equal(m.time(3661.123),'01:01:01.123'));
+test('lee SRT',()=>a.equal(m.parseTime('01:01:01,123'),3661.123));
+test('lee VTT corto',()=>a.equal(m.parseTime('00:02.500'),2.5));
+test('ida y vuelta SRT',()=>a.deepEqual(m.parse(m.serialize(x,'srt')),x));
+test('ida y vuelta VTT',()=>a.deepEqual(m.parse(m.serialize(x,'vtt')),x));
+test('transcripción con tiempo',()=>a.match(m.serialize(x,'txt'),/\[00:00:01\.234\]/));
+test('desplaza segmentos de bloques',()=>a.equal(m.fromSegments([{start:0,end:3,text:'a'}],600,2)[0].end,602));
+test('divide audio y conserva resto',()=>{a.equal(m.blocks(601,600).length,2);a.equal(m.blocks(21,20)[1].length,1);});
+test('ordena subtítulos',()=>a.equal(m.normalize([{start:5,end:6,text:'b'},...x])[0].text,'Hola'));
+test('rechaza intervalos inválidos',()=>a.throws(()=>m.normalize([{start:2,end:1,text:'a'}])));
+test('sintaxis de módulos',()=>{for(const f of ['subtitle-model.js','subtitles-main.cjs','subtitles-preload.cjs','subtitles-renderer.js','main.cjs'])new vm.Script(fs.readFileSync(path.join(__dirname,'..',f),'utf8'));});
+test('controles del editor de subtítulos',()=>{const dir=path.join(__dirname,'..'),h=fs.readFileSync(path.join(dir,'subtitles.html'),'utf8'),s=fs.readFileSync(path.join(dir,'subtitles-renderer.js'),'utf8');const ids=[...h.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);a.equal(ids.length,new Set(ids).size);for(const [,id] of s.matchAll(/\$\('([a-zA-Z0-9]+)'\)/g))a.ok(ids.includes(id),id);});

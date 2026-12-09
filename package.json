@@ -1,6 +1,6 @@
 {
   "name": "aularec360",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Estudio de grabación docente local",
   "main": "main.cjs",
   "private": true,
@@ -31,7 +31,9 @@
       "library-renderer.js",
       "editor-effects.js",
       "device-model.js",
-      "branding-model.js"
+      "branding-model.js",
+      "subtitle-model.js",
+      "subtitles-renderer.js"
     ],
     "win": {
       "target": [

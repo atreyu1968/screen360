@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 0.14.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 0.15.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -95,3 +95,7 @@ Modo compatible con el puente oficial NDI Webcam Input para Windows, disponible 
 ## Plantillas institucionales (v0.14)
 
 En el editor, abre Identidad gráfica y plantilla reutilizable. Elige estilo institucional, claro o minimalista, modifica fondo, acento y texto, añade centro, docente, subtítulo y logotipo local. Previsualiza la cabecera y créditos. Puedes guardar una plantilla reutilizable en el almacenamiento local y recuperarla; el proyecto conserva también una copia de la configuración. Los proyectos anteriores siguen siendo compatibles. El logotipo se reduce a 512 px y queda incrustado como imagen local. No se usa un servidor. Las tarjetas se exportan mediante el flujo PNG/FFmpeg existente; no se aplican marcas de agua al vídeo principal. Diez comprobaciones de lógica ejecutadas, diez pruebas unitarias incorporadas y referencias de controles verificadas. Pendiente probar la interfaz y la exportación de tarjetas en Windows.
+
+## Subtítulos y transcripción (v0.15)
+
+Abre Subtítulos desde el grabador. Selecciona un vídeo o la última grabación, importa SRT/WebVTT o crea subtítulos manualmente, ajusta tiempos y texto, previsualiza y exporta SRT, WebVTT o TXT con marcas temporales. En MP4 se puede añadir una pista seleccionable mov_text sin recodificar vídeo/audio; no se incrustan visualmente ni se sobrescribe el original. La transcripción opcional mediante API requiere FFmpeg y una clave propia introducida para cada operación. Tras confirmación explícita, se extrae audio mono MP3 y se envía a api.openai.com, no las imágenes. Puede generar costes y requiere autorización para tratar voces y datos personales. GPT-Transcribe genera texto en bloques aproximados de 20 s (180 solicitudes por hora; revisar y dividir tiempos manualmente). Whisper-1 genera segmentos temporales de bloques de hasta 600 s; según documentación vigente está en retirada con fecha anunciada 26/02/2027. No se requiere IA local. Se pueden cancelar las operaciones y conservar bloques completados; los temporales se eliminan al finalizar normalmente. No se guarda la clave. Los subtítulos no se guardan automáticamente; exporta SRT/VTT antes de cerrar. Solo se ha comprobado lógica de formatos (10 comprobaciones); se añaden 12 pruebas Node.js. Pendiente prueba API real, pista MP4, interfaz y compilación. Referencia API: https://developers.openai.com/api/docs/guides/speech-to-text.
