@@ -15,8 +15,6 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm test
-      - name: Prueba de grabador Electron con fuentes sintéticas
-        run: npx electron test/electron-smoke.cjs
       - name: Comprobar FFmpeg
         shell: pwsh
         run: |
@@ -29,6 +27,8 @@ jobs:
           ffprobe -version
           node --test test/ffmpeg.integration.cjs test/effects.integration.cjs test/network-camera.integration.cjs test/subtitles.integration.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prueba de grabación Electron con guardado directo
+        run: npx electron test/electron-smoke.cjs
       - run: npm run dist -- --publish never
       - uses: actions/upload-artifact@v4
         with:

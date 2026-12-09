@@ -24,3 +24,9 @@ Estado: candidato de pruebas, no versión estable. Se ha revisado el ciclo de gr
 6. Exportar montaje, cabeceras, capítulos, subtítulos, catálogo y recuperación de proyecto; transcribir con clave de prueba autorizada.
 7. Validar legibilidad en portátil de 13 pulgadas y entregar manual ilustrado con capturas reales.
 8. Publicar versión estable solo tras cumplir los criterios.
+
+## Resultado RC1 y corrección RC2
+
+La ejecución 48193394906 pasó 131/131 pruebas unitarias, incluidas las cuatro nuevas del almacenamiento, y la instalación gestionada de FFmpeg. Falló la prueba de grabación con ventana oculta: MediaRecorder no produjo datos. No se generaron instaladores RC1. La versión 0.15 superó la ejecución 48192925995.
+
+RC2 incorpora una fuente constante silenciosa en el grafo WebAudio y petición explícita de fotogramas al dibujar, con fallback a captura automática cuando requestFrame no está disponible. Es una corrección razonada, no una causa raíz demostrada. La prueba ahora usa el main y preload reales, ventana visible, diálogo de destino sustituido exclusivamente en el proceso de prueba, guardado por IPC en disco, cambio de pizarra, pausa/reanudación, comprobación con FFprobe, decodificación con FFmpeg y registro automático en la biblioteca. Sigue sin comprobar hardware ni duración de una hora. El resultado RC2 está pendiente.

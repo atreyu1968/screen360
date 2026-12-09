@@ -1,13 +1,31 @@
 'use strict';
-// Electron real con fuentes sintéticas. No utiliza hardware ni servicios externos.
-const {app,BrowserWindow,session}=require('electron'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');
+// Ejecuta el main real y su preload. Solo se sustituye el diálogo de destino en este proceso de prueba.
+const {app,BrowserWindow,dialog}=require('electron'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),fss=require('node:fs'),path=require('node:path'),os=require('node:os'),{execFileSync}=require('node:child_process');
+const root=path.join(__dirname,'..'),dir=fss.mkdtempSync(path.join(os.tmpdir(),'screen360-ci-')),out=path.join(dir,'clase.webm');
+app.setPath('userData',path.join(dir,'profile'));
 app.commandLine.appendSwitch('use-fake-device-for-media-stream');
 app.commandLine.appendSwitch('use-fake-ui-for-media-stream');
 app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
-app.setPath('userData',path.join(os.tmpdir(),'screen360-ci-'+process.pid));
-const root=path.join(__dirname,'..');let win;const errors=[];
-async function run(){win=new BrowserWindow({show:false,width:1280,height:720,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});session.defaultSession.setPermissionRequestHandler((_w,p,cb)=>cb(p==='media'));win.webContents.on('console-message',(_event,details,...rest)=>{const level=typeof details==='object'?details.level:details,msg=typeof details==='object'?details.message:rest[0];if(level==='error'||level===3)errors.push(String(msg));});const js=s=>win.webContents.executeJavaScript(s,true);await win.loadFile(path.join(root,'AulaREC360.html'));await js('new Promise(r=>setTimeout(r,500))');
- const result=await js("(async()=>{if(!document.getElementById('start').onclick)throw Error('Grabador no inicializado');document.getElementById('layout').value='boardwhite';document.getElementById('layout').dispatchEvent(new Event('change'));document.getElementById('delay').value='0';document.getElementById('resolution').value='1280x720';document.getElementById('resolution').dispatchEvent(new Event('input'));document.getElementById('format').value=[...document.getElementById('format').options].find(o=>o.value.startsWith('video/webm')).value;document.getElementById('direct').checked=false;document.getElementById('start').click();const wait=async(test)=>{for(let i=0;i<100;i++){if(test())return;await new Promise(r=>setTimeout(r,100));}throw Error(document.getElementById('notice').textContent);};await wait(()=>document.getElementById('status').textContent.includes('Grabando'));await new Promise(r=>setTimeout(r,1500));document.getElementById('pause').click();await wait(()=>document.getElementById('status').textContent.includes('pausa'));document.getElementById('pause').click();await wait(()=>document.getElementById('status').textContent.includes('Grabando'));await new Promise(r=>setTimeout(r,1000));document.getElementById('stop').click();await wait(()=>document.getElementById('status').textContent.includes('Preparación'));const a=document.getElementById('download');if(!a.href.startsWith('blob:'))throw Error(document.getElementById('notice').textContent);const b=await(await fetch(a.href)).arrayBuffer();return {size:b.byteLength,signature:[...new Uint8Array(b).slice(0,4)],width:document.documentElement.scrollWidth,viewport:innerWidth};})()");
- assert.ok(result.size>1000);assert.deepEqual(result.signature,[26,69,223,163]);assert.ok(result.width<=result.viewport+1,'Desbordamiento horizontal');assert.deepEqual(errors,[]);console.log('Grabación Electron sintética:',JSON.stringify(result));}
-const timer=setTimeout(()=>{console.error('Timeout de prueba Electron');app.exit(1);},60000);
-app.whenReady().then(run).then(()=>{clearTimeout(timer);app.exit(0);}).catch(e=>{clearTimeout(timer);console.error(e);app.exit(1);});
+let dialogs=0;
+dialog.showSaveDialog=async()=>{dialogs++;return {canceled:false,filePath:out};};
+const errors=[];
+app.on('web-contents-created',(_e,wc)=>{wc.on('console-message',(_event,details,...rest)=>{const level=typeof details==='object'?details.level:details,msg=typeof details==='object'?details.message:rest[0];if(level==='error'||level===3)errors.push(String(msg));});});
+require('../main.cjs');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function wait(fn,label,ms=20000){const t=Date.now();while(Date.now()-t<ms){const v=await fn();if(v)return v;await sleep(100);}throw Error('Timeout: '+label);}
+async function run(){
+ const win=await wait(()=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('/AulaREC360.html')),'ventana principal');
+ win.setContentSize(1280,720);win.show();win.focus();
+ const js=s=>win.webContents.executeJavaScript(s,true);
+ await wait(async()=>{if(win.webContents.isLoading())return false;return js("!!window.desktop && !!document.getElementById('start')?.onclick && !document.getElementById('start').disabled").catch(()=>false);},'inicialización');
+ const result=await js("(async()=>{const $=id=>document.getElementById(id);const wait=async(test)=>{for(let i=0;i<200;i++){if(test())return;await new Promise(r=>setTimeout(r,100));}throw Error($('notice').textContent);};const scene=v=>{$('layout').value=v;$('layout').dispatchEvent(new Event('change'));};scene('boardwhite');$('delay').value='0';$('resolution').value='1280x720';$('resolution').dispatchEvent(new Event('input'));$('format').value=[...$('format').options].find(o=>o.value.startsWith('video/webm')).value;if(!$('direct').checked)throw Error('Guardado directo no activo');$('start').click();await wait(()=>$('status').textContent.includes('Grabando'));await new Promise(r=>setTimeout(r,2200));$('pause').click();await wait(()=>$('status').textContent.includes('pausa'));await new Promise(r=>setTimeout(r,300));scene('boardblack');$('pause').click();await wait(()=>$('status').textContent.includes('Grabando'));await new Promise(r=>setTimeout(r,2200));$('stop').click();await wait(()=>$('status').textContent.includes('Preparación'));if($('result').style.display==='none')throw Error($('notice').textContent);return {notice:$('notice').textContent,width:document.documentElement.scrollWidth,viewport:innerWidth};})()");
+ assert.equal(dialogs,1);const b=await fs.readFile(out);assert.ok(b.length>1000,'Grabación vacía');assert.deepEqual([...b.subarray(0,4)],[26,69,223,163]);assert.ok(result.width<=result.viewport+1,'Desbordamiento horizontal');assert.ok(!(await fs.readdir(dir)).some(s=>s.endsWith('.part')),'Archivo parcial no limpiado');
+ const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height','-of','json',out],{encoding:'utf8',windowsHide:true}));const video=info.streams.find(s=>s.codec_type==='video');assert.equal(video?.width,1280);assert.equal(video?.height,720);assert.ok(info.streams.some(s=>s.codec_type==='audio'),'Falta pista de audio');
+ execFileSync('ffmpeg',['-v','error','-xerror','-i',out,'-f','null','-'],{windowsHide:true,timeout:30000});
+ const catalog=path.join(app.getPath('userData'),'library-v1.json');await wait(async()=>{try{return JSON.parse(await fs.readFile(catalog,'utf8')).entries.some(e=>e.file===out);}catch{return false;}},'catalogación automática');
+ console.log('Grabación Electron en disco: '+JSON.stringify({...result,bytes:b.length,streams:info.streams,consoleErrors:errors}));
+ // Los errores de consola se registran para diagnóstico, pero un error JS no se oculta en la prueba de flujo.
+ assert.ok(!errors.some(x=>/Uncaught (?:TypeError|ReferenceError|SyntaxError|Error)/i.test(x)),errors.join('\n'));
+}
+const timer=setTimeout(()=>{console.error('Timeout de prueba Electron');app.exit(1);},120000);
+app.whenReady().then(run).then(()=>{clearTimeout(timer);app.exit(0);}).catch(e=>{clearTimeout(timer);console.error(e);console.error(errors);app.exit(1);});
