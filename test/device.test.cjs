@@ -1,0 +1,11 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),m=require('../device-model.js'),scene=require('../scene-model.js');
+test('detecta NDI Video',()=>a.ok(m.isNdiLabel('NDI Video')));
+test('detecta NDI Audio',()=>a.ok(m.isNdiLabel('Microphone (NDI Audio)')));
+test('no confunde otros nombres',()=>a.ok(!m.isNdiLabel('Handicam')));
+test('prioriza NDI',()=>a.equal(m.sortDevices([{kind:'videoinput',deviceId:'a',label:'USB'},{kind:'videoinput',deviceId:'b',label:'NDI Video'}],'videoinput',true)[0].deviceId,'b'));
+test('filtra tipo',()=>a.equal(m.sortDevices([{kind:'audioinput',deviceId:'a'}],'videoinput',true).length,0));
+test('evita dispositivo duplicado',()=>a.ok(m.usedDevice([{key:'camera',kind:'video',id:'a'}],'cameraNDI','video','a')));
+test('ignora propia entrada',()=>a.ok(!m.usedDevice([{key:'cameraNDI',kind:'video',id:'a'}],'cameraNDI','video','a')));
+test('distingue audio y vídeo',()=>a.ok(!m.usedDevice([{key:'mic',kind:'audio',id:'a'}],'cameraNDI','video','a')));
+test('selección explícita NDI',()=>{a.ok(m.requiresExplicit('micNDI'));a.ok(!m.requiresExplicit('mic'));});
+test('capa NDI exige señal y respeta ocultación',()=>{const s={layers:[scene.layer({id:'ndi',kind:'cameraNDI'})]};a.match(scene.problem(s,()=>false,false),/Conecta/);a.equal(scene.problem(s,()=>true,false),'');a.match(scene.problem(s,()=>true,true),/visible/);});
