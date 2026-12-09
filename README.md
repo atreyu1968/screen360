@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 0.15.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 1.0.0-rc.1 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -101,3 +101,7 @@ En el editor, abre Identidad gráfica y plantilla reutilizable. Elige estilo ins
 Abre Subtítulos desde el grabador. Selecciona un vídeo o la última grabación, importa SRT/WebVTT o crea subtítulos manualmente, ajusta tiempos y texto, previsualiza y exporta SRT, WebVTT o TXT con marcas temporales. En MP4 se puede añadir una pista seleccionable mov_text sin recodificar vídeo/audio; no se incrustan visualmente ni se sobrescribe el original. La transcripción opcional mediante API requiere FFmpeg y una clave propia introducida para cada operación. Tras confirmación explícita, se extrae audio mono MP3 y se envía a api.openai.com, no las imágenes. Puede generar costes y requiere autorización para tratar voces y datos personales. GPT-Transcribe genera texto en bloques aproximados de 20 s (180 solicitudes por hora; revisar y dividir tiempos manualmente). Whisper-1 genera segmentos temporales de bloques de hasta 600 s; según documentación vigente está en retirada con fecha anunciada 26/02/2027. No se requiere IA local. Se pueden cancelar las operaciones y conservar bloques completados; los temporales se eliminan al finalizar normalmente. No se guarda la clave. Los subtítulos no se guardan automáticamente; exporta SRT/VTT antes de cerrar. Solo se ha comprobado lógica de formatos (10 comprobaciones); se añaden 12 pruebas Node.js. Pendiente prueba API real, pista MP4, interfaz y compilación. Referencia API: https://developers.openai.com/api/docs/guides/speech-to-text.
 
 Se incorpora una prueba multimedia de CI que extrae MP3 y verifica una pista española mov_text añadida a un MP4 sintético. No realiza solicitudes a la API; su resultado está pendiente.
+
+## 1.0 RC1 — estabilización
+
+Versión candidata, no estable. Límites de escritura de 64 MiB, guardado en memoria limitado a 512 MiB, exclusión de inicios simultáneos, errores de grabación diferenciados de finalización normal y mejoras de adaptación de interfaz. Cuatro pruebas de almacenamiento y prueba de arranque/MediaRecorder sintético en Electron añadidas a CI. Consulta [AUDITORIA-RC1.md](AUDITORIA-RC1.md) para criterios de aceptación y pruebas pendientes. No se han validado dispositivos físicos ni grabación real de una hora.
