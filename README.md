@@ -109,3 +109,7 @@ Versión candidata, no estable. Límites de escritura de 64 MiB, guardado en mem
 ## 1.0 RC2 — Corrección del flujo de grabación
 
 RC1 superó 131 pruebas unitarias y la prueba de instalación de FFmpeg, pero falló la grabación sintética desde una ventana oculta. RC2 refuerza el reloj de audio silencioso y la emisión de fotogramas; sustituye la prueba por una prueba de integración con main/preload reales y guardado directo. Se verifica la reproducción del WebM con FFmpeg y su registro en biblioteca. Resultado RC2 pendiente. No se certifica una grabación larga ni hardware físico.
+
+## 1.0 RC3 — Rutas de arranque
+
+RC2 superó las pruebas unitarias y multimedia pero la prueba Electron no cargó el HTML por resolverlo desde el directorio de pruebas. RC3 corrige las cinco ventanas con rutas absolutas basadas en __dirname y añade verificaciones de apertura de módulos. No se rebaja la exigencia de grabación válida ni se omite la prueba. Resultado pendiente.

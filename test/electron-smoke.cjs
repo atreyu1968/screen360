@@ -8,11 +8,11 @@ app.commandLine.appendSwitch('use-fake-ui-for-media-stream');
 app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
 let dialogs=0;
 dialog.showSaveDialog=async()=>{dialogs++;return {canceled:false,filePath:out};};
-const errors=[];
-app.on('web-contents-created',(_e,wc)=>{wc.on('console-message',(_event,details,...rest)=>{const level=typeof details==='object'?details.level:details,msg=typeof details==='object'?details.message:rest[0];if(level==='error'||level===3)errors.push(String(msg));});});
+const errors=[],loadErrors=[];
+app.on('web-contents-created',(_e,wc)=>{wc.on('did-fail-load',(_e,code,desc,url,main)=>{if(main&&code!==-3)loadErrors.push(desc+' '+url);});wc.on('console-message',(_event,details,...rest)=>{const level=typeof details==='object'?details.level:details,msg=typeof details==='object'?details.message:rest[0];if(level==='error'||level===3)errors.push(String(msg));});});
 require('../main.cjs');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function wait(fn,label,ms=20000){const t=Date.now();while(Date.now()-t<ms){const v=await fn();if(v)return v;await sleep(100);}throw Error('Timeout: '+label);}
+async function wait(fn,label,ms=20000){const t=Date.now();while(Date.now()-t<ms){if(loadErrors.length)throw Error(loadErrors.join('\n'));const v=await fn();if(v)return v;await sleep(100);}throw Error('Timeout: '+label);}
 async function run(){
  const win=await wait(()=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('/AulaREC360.html')),'ventana principal');
  win.setContentSize(1280,720);win.show();win.focus();
@@ -23,6 +23,7 @@ async function run(){
  const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height','-of','json',out],{encoding:'utf8',windowsHide:true}));const video=info.streams.find(s=>s.codec_type==='video');assert.equal(video?.width,1280);assert.equal(video?.height,720);assert.ok(info.streams.some(s=>s.codec_type==='audio'),'Falta pista de audio');
  execFileSync('ffmpeg',['-v','error','-xerror','-i',out,'-f','null','-'],{windowsHide:true,timeout:30000});
  const catalog=path.join(app.getPath('userData'),'library-v1.json');await wait(async()=>{try{return JSON.parse(await fs.readFile(catalog,'utf8')).entries.some(e=>e.file===out);}catch{return false;}},'catalogación automática');
+ for(const [id,file,control] of [['videoEditor','editor.html','import'],['libraryOpen','library.html','query'],['subtitleOpen','subtitles.html','choose']]){await js(`document.getElementById('${id}').click()`);const child=await wait(()=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('/'+file)),'abrir '+file);await wait(async()=>!child.webContents.isLoading()&&await child.webContents.executeJavaScript(`!!document.getElementById('${control}')`).catch(()=>false),'inicializar '+file);child.close();console.log('Módulo abierto: '+file);}
  console.log('Grabación Electron en disco: '+JSON.stringify({...result,bytes:b.length,streams:info.streams,consoleErrors:errors}));
  // Los errores de consola se registran para diagnóstico, pero un error JS no se oculta en la prueba de flujo.
  assert.ok(!errors.some(x=>/Uncaught (?:TypeError|ReferenceError|SyntaxError|Error)/i.test(x)),errors.join('\n'));
