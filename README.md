@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 0.13.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 0.14.0 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -91,3 +91,7 @@ Instala el motor multimedia desde el editor. En el grabador, introduce una URL R
 ## Integración NDI mediante Webcam Input (v0.13)
 
 Modo compatible con el puente oficial NDI Webcam Input para Windows, disponible en https://ndi.video/tools/webcam-input/. Screen360 no redistribuye NDI Tools ni el SDK y no actúa como receptor NDI nativo. Instala y ejecuta la herramienta oficial, selecciona una fuente de red autorizada en la bandeja de Windows y abre el panel NDI en Screen360. Actualiza dispositivos, selecciona explícitamente NDI Video y pulsa Activar. Opcionalmente selecciona NDI Audio, activa su entrada y quita silencio en el nuevo canal del mezclador. Si la etiqueta está oculta, autoriza los permisos de cámara/micrófono y vuelve a enumerar. Se priorizan etiquetas con NDI pero también se pueden elegir dispositivos virtuales con otros nombres. Las entradas son independientes de las dos cámaras y los dos micrófonos existentes; se bloquea la reutilización del mismo identificador de dispositivo en entradas del mismo tipo. Puedes usar una escena de vídeo NDI o una capa personalizada; respeta Ocultar cámara. Audio NDI con ganancia 0–150 %, medidor y silencio inicial; se desactiva AGC, cancelación de eco y reducción de ruido en dicha entrada. Se captura el flujo virtual que entrega NDI Webcam Input, no se garantiza detección de congelación del emisor mientras el dispositivo virtual siga activo. Una entrada de vídeo NDI y una de audio, no recepción simultánea nativa de múltiples emisores. Sin SDK, descubrimiento directo, ni envío NDI. Diez comprobaciones de lógica ejecutadas y diez pruebas unitarias incorporadas; pendiente validar la interfaz, el dispositivo virtual y una fuente NDI real. La compilación Windows de v0.11 finalizó correctamente (ejecución 48190882347).
+
+## Plantillas institucionales (v0.14)
+
+En el editor, abre Identidad gráfica y plantilla reutilizable. Elige estilo institucional, claro o minimalista, modifica fondo, acento y texto, añade centro, docente, subtítulo y logotipo local. Previsualiza la cabecera y créditos. Puedes guardar una plantilla reutilizable en el almacenamiento local y recuperarla; el proyecto conserva también una copia de la configuración. Los proyectos anteriores siguen siendo compatibles. El logotipo se reduce a 512 px y queda incrustado como imagen local. No se usa un servidor. Las tarjetas se exportan mediante el flujo PNG/FFmpeg existente; no se aplican marcas de agua al vídeo principal. Diez comprobaciones de lógica ejecutadas, diez pruebas unitarias incorporadas y referencias de controles verificadas. Pendiente probar la interfaz y la exportación de tarjetas en Windows.

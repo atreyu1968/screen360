@@ -1,0 +1,11 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),m=require('../branding-model.js'),project=require('../editor-project.cjs'),path=require('node:path');
+test('plantilla predeterminada',()=>a.equal(m.normalize().style,'classic'));
+test('estilo y color inválidos',()=>{a.equal(m.normalize({style:'other'}).style,'classic');a.equal(m.normalize({background:'red'}).background,'#14263d');});
+test('rechaza URL externa',()=>a.equal(m.normalize({logo:'https://site/logo.png'}).logo,''));
+test('admite imagen local',()=>a.notEqual(m.normalize({logo:'data:image/png;base64,AAAA'}).logo,''));
+test('limita tamaño',()=>{a.equal(m.normalize({school:'a'.repeat(200)}).school.length,100);a.equal(m.normalize({logo:'data:image/png;base64,'+'A'.repeat(450000)}).logo,'');});
+test('estilo claro',()=>a.equal(m.defaults('light').foreground,'#172b42'));
+test('ajusta líneas',()=>a.equal(m.wrap('uno dos tres',s=>s.length,7).length,2));
+test('ajusta logo sin deformar',()=>a.deepEqual(m.fit(400,200,100,100),{w:100,h:50}));
+test('dimensiones inválidas',()=>a.equal(m.fit(0,200,100,100).w,0));
+test('proyecto conserva marca y carga proyectos antiguos',()=>{const p={version:1,profile:'720',segments:[{file:path.resolve('clase.mp4'),start:0,end:1,volume:1}]};a.equal(project.parse(p).brand.style,'classic');a.equal(project.parse({...p,brand:{school:'Centro'}}).brand.school,'Centro');});
