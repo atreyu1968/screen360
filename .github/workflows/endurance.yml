@@ -1,0 +1,43 @@
+name: Resistencia de grabación Windows
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'test/electron-endurance.cjs'
+      - '.github/workflows/endurance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  endurance:
+    runs-on: windows-latest
+    timeout-minutes: 165
+    strategy:
+      fail-fast: false
+      matrix:
+        minutes: [2, 60, 120]
+    env:
+      SCREEN360_TEST_MINUTES: ${{ matrix.minutes }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Preparar FFmpeg
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue) -or -not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          ffmpeg -version
+          ffprobe -version
+      - name: Grabar y verificar vídeo en tiempo real
+        run: npx electron test/electron-endurance.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Screen360-resistencia-${{ matrix.minutes }}min
+          path: test-results/*.json
+          if-no-files-found: warn

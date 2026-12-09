@@ -125,3 +125,7 @@ RC3 generó un WebM válido en la prueba integral pero falló la confirmación d
 ## Portal y publicación de candidatos
 
 [Presentación y descargas](docs/index.html) (HTML local; GitHub Pages aún no configurado). Manual actualizado a RC4. Flujo separado para publicar exclusivamente candidatos 1.0 con CI Windows completa y satisfactoria en GitHub Releases como pre-release, con instalador, portable y sumas SHA-256. Se puede ejecutar manualmente indicando el ID de una compilación correcta. No publica versiones estables ni reemplaza releases. Requiere permisos de escritura del token GitHub Actions; pendiente verificar su ejecución.
+
+## Prueba de resistencia en Windows
+
+Flujo independiente `.github/workflows/endurance.yml`: 2, 60 y 120 minutos de grabación real (tiempo de reloj), con fuentes virtuales, 1080p/30 fps, 5 Mbps y cambios periódicos de escena. Guarda informes JSON de memoria, bytes, duración y resultado; no publica los vídeos de ensayo. Prueba local desde código fuente con Node.js, dependencias instaladas y FFmpeg en PATH: `$env:SCREEN360_TEST_MINUTES='60'; npx electron test/electron-endurance.cjs`. No ejecutar mientras se usa otra instancia. Pendiente comprobar resultados, no equivale a prueba física. Los límites de memoria y tiempo son criterios del ensayo. La RC4 compilada se conserva como candidato. Se añade activación de publicación RC4 por cambio del flujo de releases, con validación de la ejecución original.

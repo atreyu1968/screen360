@@ -1,5 +1,9 @@
 name: Publicar candidato de evaluación
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-candidate.yml'
   workflow_run:
     workflows: ["Compilar Windows"]
     types: [completed]
@@ -18,12 +22,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+      RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id || '48194889748' }}
     steps:
       - name: Validar origen, estado y artefactos; publicar solo RC
         shell: bash
