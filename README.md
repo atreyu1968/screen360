@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 1.0.0-rc.1 de desarrollo. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 1.0.0-rc.3 candidata de evaluación. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -34,7 +34,7 @@ Los ejecutables de instalación y portable se generan en `dist/` si la compilaci
 
 ## Estado y limitaciones
 
-Siete pruebas automatizadas del sistema de escritura y protección de archivos superadas en Node.js 22 en Linux. La ejecución Electron, los permisos de captura, los dispositivos físicos, los atajos globales, el guardado en NTFS y la compilación Windows están pendientes de validación. No se ha podido descargar Electron en el entorno de desarrollo. Se verificó la compilación Windows de v0.4.1 y v0.5.0; la ejecución con dispositivos físicos no está validada. NDI/RTSP y pistas independientes no están implementados. El motor de captura sigue siendo Chromium/Electron, no FFmpeg nativo.
+Siete pruebas automatizadas del sistema de escritura y protección de archivos superadas en Node.js 22 en Linux. La ejecución Electron, los permisos de captura, los dispositivos físicos, los atajos globales, el guardado en NTFS y la compilación Windows están pendientes de validación. No se ha podido descargar Electron en el entorno de desarrollo. Se verificó la compilación Windows de v0.4.1 y v0.5.0; la ejecución con dispositivos físicos no está validada. Las versiones posteriores incorporan RTSP y NDI mediante Webcam Input; la recepción NDI nativa y la grabación de pistas independientes siguen pendientes. El motor de captura sigue siendo Chromium/Electron, no FFmpeg nativo.
 
 Usa un disco local NTFS con espacio suficiente; el guardado final requiere soporte de enlaces duros. Prueba primero una grabación breve con cada dispositivo. No captures información personal o del alumnado sin autorización.
 
@@ -113,3 +113,7 @@ RC1 superó 131 pruebas unitarias y la prueba de instalación de FFmpeg, pero fa
 ## 1.0 RC3 — Rutas de arranque
 
 RC2 superó las pruebas unitarias y multimedia pero la prueba Electron no cargó el HTML por resolverlo desde el directorio de pruebas. RC3 corrige las cinco ventanas con rutas absolutas basadas en __dirname y añade verificaciones de apertura de módulos. No se rebaja la exigencia de grabación válida ni se omite la prueba. Resultado pendiente.
+
+## Manual de usuario y pruebas presenciales
+
+[Manual interactivo HTML](docs/manual-screen360.html): descargar el archivo y abrirlo en un navegador local. Incluye pasos marcables, impresión a PDF, guía de diagnóstico y exportación TXT de resultados. Documentación provisional de RC3 sin capturas físicas; no acredita la aceptación del programa. La compilación RC3 se consulta en https://github.com/atreyu1968/screen360/actions/runs/48194226474.
