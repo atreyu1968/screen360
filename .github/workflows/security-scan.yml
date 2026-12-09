@@ -26,7 +26,7 @@ jobs:
           gh run download "$RUN_ID" --name Screen360-Windows --dir binaries
           test -s binaries/Screen360-1.0.0-rc.4-x64-Setup.exe
           test -s binaries/Screen360-1.0.0-rc.4-x64-Portable.exe
-          sha256sum binaries/*.exe | tee report/SHA256SUMS.txt
+          sha256sum binaries/*.exe | tee report/sha256-calculado.txt
           gh release download v1.0.0-rc.4 --pattern SHA256SUMS.txt --dir report
           (cd binaries && sha256sum -c ../report/SHA256SUMS.txt) | tee report/integridad.txt
       - name: Instalar ClamAV y actualizar firmas
