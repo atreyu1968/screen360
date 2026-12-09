@@ -1,0 +1,58 @@
+name: Publicar candidato de evaluación
+on:
+  workflow_run:
+    workflows: ["Compilar Windows"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID de una ejecución Windows completada con éxito"
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: screen360-candidate-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+    steps:
+      - name: Validar origen, estado y artefactos; publicar solo RC
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          run="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID")"
+          expected="$(gh api "repos/$GH_REPO/actions/workflows/windows.yml" --jq .id)"
+          jq -e --arg repo "$GH_REPO" --argjson workflow "$expected" '.head_repository.full_name == $repo and .workflow_id == $workflow and .head_branch == "main" and .status == "completed" and .conclusion == "success"' <<< "$run" >/dev/null
+          sha="$(jq -r .head_sha <<< "$run")"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          version="$(gh api "repos/$GH_REPO/contents/package.json?ref=$sha" --jq .content | base64 -d | jq -r .version)"
+          if [[ ! "$version" =~ ^1\.0\.0-rc\.[0-9]+$ ]]; then
+            echo "No es un candidato 1.0; se omite publicación."
+            exit 0
+          fi
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "La versión ya existe; no se reemplazan archivos."
+            exit 0
+          fi
+          dir="$(mktemp -d)"
+          trap 'rm -rf "$dir"' EXIT
+          gh run download "$RUN_ID" --name Screen360-Windows --dir "$dir"
+          setup="Screen360-$version-x64-Setup.exe"
+          portable="Screen360-$version-x64-Portable.exe"
+          cd "$dir"
+          test -s "$setup"
+          test -s "$portable"
+          sha256sum "$setup" "$portable" > SHA256SUMS.txt
+          printf 'Candidato de evaluación; no versión estable.\n\nPruebas CI: https://github.com/%s/actions/runs/%s\n\nInstalador y portable sin firma digital. Verifica SHA256SUMS.txt. Pendientes: dispositivos físicos y grabaciones de 60/120 minutos.\n' "$GH_REPO" "$RUN_ID" > notes.md
+          gh release create "$tag" "$setup" "$portable" SHA256SUMS.txt --target "$sha" --prerelease --title "Screen360 $version — evaluación" --notes-file notes.md

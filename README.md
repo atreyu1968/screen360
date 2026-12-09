@@ -121,3 +121,7 @@ RC2 superó las pruebas unitarias y multimedia pero la prueba Electron no cargó
 ## 1.0 RC4 — Catalogación automática
 
 RC3 generó un WebM válido en la prueba integral pero falló la confirmación del catálogo. RC4 registra la grabación antes de comunicar el fin del guardado, sin depender de FFprobe para esa alta. La duración del catálogo se toma del reloj del grabador y puede diferir ligeramente del archivo real. Si el catálogo falla, se informa y se mantiene el vídeo. La prueba compara rutas canónicas de Windows y exige persistencia y duración. Resultado CI pendiente.
+
+## Portal y publicación de candidatos
+
+[Presentación y descargas](docs/index.html) (HTML local; GitHub Pages aún no configurado). Manual actualizado a RC4. Flujo separado para publicar exclusivamente candidatos 1.0 con CI Windows completa y satisfactoria en GitHub Releases como pre-release, con instalador, portable y sumas SHA-256. Se puede ejecutar manualmente indicando el ID de una compilación correcta. No publica versiones estables ni reemplaza releases. Requiere permisos de escritura del token GitHub Actions; pendiente verificar su ejecución.

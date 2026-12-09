@@ -38,3 +38,7 @@ Ejecución 48193893761: pruebas unitarias 131/131, cuatro pruebas multimedia y d
 ## RC3 y RC4 — grabación válida, catalogación pendiente
 
 RC3 (48194226474): 135/135 pruebas unitarias, cuatro multimedia e instalación automática superadas. La prueba Electron produjo un archivo WebM con cabecera válida, vídeo 1280 × 720 y audio, decodificable por FFmpeg, sin .part residual y sin desbordamiento horizontal en la ventana de prueba. Falló después al esperar la catalogación. La causa exacta de ese fallo no se ha demostrado. RC4 desacopla el alta automática de FFprobe, espera la confirmación de persistencia en disco y muestra un aviso si falla el catálogo sin invalidar el vídeo guardado. Usa la duración aproximada medida por el grabador (no duración verificada por FFprobe), registra el origen y compara rutas canónicas en la prueba Windows. Se añaden dos pruebas. Resultado pendiente, no se rebaja el criterio de catalogación.
+
+## RC4 — prueba integral superada
+
+Ejecución 48194889748: npm test, pruebas multimedia, grabación Electron con guardado directo y la instalación automática del motor han superado la validación. El script comprueba WebM, audio, decodificación, catálogo persistente y apertura de editor, biblioteca y subtítulos. Empaquetado todavía en ejecución al consultar. No se han validado dispositivos físicos ni grabaciones largas. Se mantiene la versión candidata.
