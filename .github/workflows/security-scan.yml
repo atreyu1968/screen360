@@ -1,0 +1,52 @@
+name: Analizar ejecutables RC4
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/security-scan.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: '48194889748'
+    steps:
+      - name: Obtener los binarios originales sin ejecutarlos
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" | jq -e --arg repo "$GH_REPO" '.head_repository.full_name == $repo and .head_sha == "105d3618a669aef387d54a599bcdcae61e7c8937" and .conclusion == "success"' >/dev/null
+          mkdir -p binaries report
+          gh run download "$RUN_ID" --name Screen360-Windows --dir binaries
+          test -s binaries/Screen360-1.0.0-rc.4-x64-Setup.exe
+          test -s binaries/Screen360-1.0.0-rc.4-x64-Portable.exe
+          sha256sum binaries/*.exe | tee report/SHA256SUMS.txt
+          gh release download v1.0.0-rc.4 --pattern SHA256SUMS.txt --dir report
+          (cd binaries && sha256sum -c ../report/SHA256SUMS.txt) | tee report/integridad.txt
+      - name: Instalar ClamAV y actualizar firmas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+          clamscan --version | tee report/version.txt
+      - name: Analizar archivos originales
+        shell: bash
+        run: |
+          set -uo pipefail
+          clamscan --max-filesize=500M --max-scansize=1000M --alert-exceeds-max=yes --recursive --log=report/clamav.txt binaries
+          result=$?
+          echo "Código ClamAV: $result" | tee report/resultado.txt
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Screen360-RC4-informe-seguridad
+          path: report/
+          if-no-files-found: warn
