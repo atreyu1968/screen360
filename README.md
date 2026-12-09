@@ -1,6 +1,6 @@
 # Screen360 · AulaREC 360
 
-Estudio de grabación docente local para Windows 10 y 11. Versión 1.0.0-rc.3 candidata de evaluación. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
+Estudio de grabación docente local para Windows 10 y 11. Versión 1.0.0-rc.4 candidata de evaluación. Interfaz en castellano, sin cuentas ni servicios de almacenamiento externos.
 
 ## Inicio rápido
 
@@ -117,3 +117,7 @@ RC2 superó las pruebas unitarias y multimedia pero la prueba Electron no cargó
 ## Manual de usuario y pruebas presenciales
 
 [Manual interactivo HTML](docs/manual-screen360.html): descargar el archivo y abrirlo en un navegador local. Incluye pasos marcables, impresión a PDF, guía de diagnóstico y exportación TXT de resultados. Documentación provisional de RC3 sin capturas físicas; no acredita la aceptación del programa. La compilación RC3 se consulta en https://github.com/atreyu1968/screen360/actions/runs/48194226474.
+
+## 1.0 RC4 — Catalogación automática
+
+RC3 generó un WebM válido en la prueba integral pero falló la confirmación del catálogo. RC4 registra la grabación antes de comunicar el fin del guardado, sin depender de FFprobe para esa alta. La duración del catálogo se toma del reloj del grabador y puede diferir ligeramente del archivo real. Si el catálogo falla, se informa y se mantiene el vídeo. La prueba compara rutas canónicas de Windows y exige persistencia y duración. Resultado CI pendiente.

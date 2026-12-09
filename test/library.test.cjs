@@ -10,3 +10,6 @@ test('archivo movido y relocalización',async t=>{const {store,file,dir}=await s
 test('altas concurrentes sin pérdida',async t=>{const {store,file,dir}=await setup(t);const b=path.join(dir,'b.webm');await fs.writeFile(b,'b');await Promise.all([store.add(file),store.add(b)]);a.equal((await store.list()).length,2);});
 test('no sobreescribe catálogo dañado',async t=>{const {store,file,dir}=await setup(t);const cat=path.join(dir,'catalog.json');await fs.writeFile(cat,'mal');await a.rejects(store.add(file));a.equal(await fs.readFile(cat,'utf8'),'mal');});
 test('rechaza extensión ajena',async t=>{const {store,dir}=await setup(t);const f=path.join(dir,'x.exe');await fs.writeFile(f,'x');await a.rejects(store.add(f));});
+
+test('registro de grabación con duración del reloj sin FFprobe',async t=>{const {store,file}=await setup(t);const e=await store.add(file,{}, {duration:12.5,durationSource:'recorder'});a.equal(e.duration,12.5);a.equal(e.durationSource,'recorder');a.equal((await store.list())[0].durationSource,'recorder');});
+test('duración desconocida no bloquea la biblioteca',async t=>{const {store,file}=await setup(t);const e=await store.add(file,{}, {duration:null});a.equal(e.duration,null);a.equal(e.durationSource,null);});
